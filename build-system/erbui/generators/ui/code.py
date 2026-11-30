@@ -8,6 +8,7 @@
 
 
 import os
+from ..detail.write import write_if_changed
 
 PATH_THIS = os.path.abspath (os.path.dirname (__file__))
 PATH_ROOT = os.path.abspath (os.path.dirname (os.path.dirname (os.path.dirname (os.path.dirname (PATH_THIS)))))
@@ -45,8 +46,7 @@ class Code:
       entities_content = self.generate_entities (module, module.entities)
       template = template.replace ('%entities%', entities_content)
 
-      with open (path_cpp, 'w', encoding='utf-8') as file:
-         file.write (template)
+      write_if_changed (path_cpp, template)
 
 
    #--------------------------------------------------------------------------

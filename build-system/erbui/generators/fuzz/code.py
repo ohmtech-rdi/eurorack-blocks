@@ -9,6 +9,7 @@
 
 import os
 import random
+from ..detail.write import write_if_changed
 
 PATH_THIS = os.path.abspath (os.path.dirname (__file__))
 
@@ -46,8 +47,7 @@ class Code:
       template = self.replace_controls_postprocess (template, module.entities);
       template = self.replace_controls_check_audio (template, module.entities);
 
-      with open (path_cpp, 'w', encoding='utf-8') as file:
-         file.write (template)
+      write_if_changed (path_cpp, template)
 
 
    #--------------------------------------------------------------------------

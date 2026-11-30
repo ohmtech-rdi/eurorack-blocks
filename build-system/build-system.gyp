@@ -143,6 +143,7 @@
 
             # generators/detail
             'erbui/generators/detail/panel.py',
+            'erbui/generators/detail/write.py',
 
             # generators/kicad
             'erbui/generators/kicad/pcb.py',
