@@ -29,6 +29,7 @@ def with_xcode_support ():             return '--with-xcode-support'
 def with_vscode_support ():            return '--with-vscode-support'
 def with_max_support ():               return '--with-max-support'
 def with_apt ():                       return '--with-apt'
+def define ():                         return '--define', value
 
 def build_simulator ():                return 'simulator', ZeroOrMore ([configuration, xcode])
 def build_firmware ():                 return 'firmware', ZeroOrMore ([configuration, semihosting])
@@ -63,7 +64,7 @@ def setup ():
                                        return 'setup', ZeroOrMore ([with_vscode_support, with_apt])
 
 def init ():                           return 'init', ZeroOrMore ([name, language])
-def configure ():                      return 'configure'
+def configure ():                      return 'configure', ZeroOrMore ([define])
 def build ():                          return 'build', [build_simulator, build_firmware, build_performance, build_fuzz, build_hardware]
 def monitor ():                        return 'monitor', ZeroOrMore ([monitor_action, monitor_build, monitor_rebuild, monitor_install, monitor_speed_khz, monitor_duration, monitor_blocks, monitor_log])
 def install ():                        return 'install', [install_firmware, install_performance, install_fuzz, install_bootloader, install_simulator]
@@ -88,6 +89,7 @@ DESCRIPTION = {
    'max': 'for Max/gen~',
    'faust': 'for Faust',
    'configure': 'create the simulator IDE projects and firmware make file',
+   '--define': 'a define to add, like in the erbb file',
    'build': 'build the simulator, firmware or hardware files',
    'simulator': 'the simulator to run in the virtual environment',
    '--configuration': 'the build configuration to use, defaults to release',

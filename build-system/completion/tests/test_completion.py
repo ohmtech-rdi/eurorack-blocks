@@ -59,5 +59,13 @@ class TestCompletion (unittest.TestCase):
       reply = complete ('erbb monitor --duration 3')
       self.assertEqual (reply, [])
 
+   def test_011 (self):
+      reply = complete ('erbb configure --d')
+      self.assertEqual (reply, ['--define'])
+
+   def test_012 (self):
+      reply = complete ('erbb configure --define FOO=1 --define BAR=2')
+      self.assertEqual (reply, [])
+
 if __name__ == '__main__':
    unittest.main ()

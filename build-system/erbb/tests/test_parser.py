@@ -9,6 +9,7 @@ import unittest
 import traceback
 from .. import grammar
 from .. import adapter
+from .. import ast
 from .. import error
 from .. import parser
 
@@ -66,6 +67,24 @@ class TestParser (unittest.TestCase):
       self.assertEqual (define.value, '0')
       define2 = module.entities [1]
       self.assertTrue (define2.is_define)
+      self.assertEqual (define2.key, 'bar2')
+      self.assertEqual (define2.value, 'bar3')
+
+   def test_module_001c (self):
+      # erbb configure --define bar2=bar3: same entity as 'define bar2=bar3'
+      source = 'module Foo { define bar=0 }'
+
+      try:
+         global_namespace = self.parse (source)
+      except:                                # pragma: no cover
+         self.fail (traceback.format_exc ()) # pragma: no cover
+
+      module = global_namespace.entities [0]
+      module.add (ast.Define.synthesize ('bar2', 'bar3'))
+      self.assertEqual (len (module.defines), 2)
+      define2 = module.defines [1]
+      self.assertTrue (define2.is_define)
+      self.assertIs (define2.parent, module)
       self.assertEqual (define2.key, 'bar2')
       self.assertEqual (define2.value, 'bar3')
 

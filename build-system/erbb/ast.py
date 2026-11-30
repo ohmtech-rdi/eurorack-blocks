@@ -387,6 +387,10 @@ class Define (Node):
    @staticmethod
    def typename (): return 'define'
 
+   @staticmethod
+   def synthesize (key, value):
+      return Define (adapter.IdentifierSynthesized (key), adapter.LiteralSynthesized (value))
+
    @property
    def key (self): return self.key_identifier.name
 
