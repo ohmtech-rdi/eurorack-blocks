@@ -154,6 +154,7 @@ class Dxf:
          22: 111.40,
          28: 141.90,
          36: 182.50, # not part of specs
+         40: 202.90, # not part of specs
          42: 213.00,
       }
 

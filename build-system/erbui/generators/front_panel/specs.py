@@ -157,6 +157,7 @@ class Specs:
          21: 106.30, # quarter of 84Hp
          22: 111.40,
          28: 141.90,
+         40: 202.90, # not part of specs
          42: 213.00,
       }
 
