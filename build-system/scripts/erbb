@@ -12,6 +12,7 @@ import argparse
 import os
 import platform
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -250,11 +251,17 @@ def init (args):
 
 def configure (args):
    import erbb
+   import erbb.ast
 
    cwd = os.getcwd ()
    erbb.check_environment (cwd)
 
    ast_erbb = read_erbb_ast (find_erbb ())
+
+   # applies to every target (ie same as a 'define' in the erbb file)
+   defines = args.define if hasattr (args, 'define') else []
+   for key, value in defines:
+      ast_erbb.modules [0].add (erbb.ast.Define.synthesize (key, value))
 
    erbb.generate_gyp (cwd, ast_erbb)
    erbb.configure (cwd, ast_erbb)
@@ -778,6 +785,18 @@ def parse_args_init (parent):
 
 
 
+#-- parse_define -------------------------------------------------------------
+
+def parse_define (text):
+   key, separator, value = text.partition ('=')
+
+   if not separator or not re.fullmatch (r'[a-zA-Z]\w*', key) or not re.fullmatch (r'\w*|".*"', value):
+      raise argparse.ArgumentTypeError ("'%s' is not KEY=VALUE" % text)
+
+   return (key, value)
+
+
+
 #-- parse_args_configure -----------------------------------------------------
 
 def parse_args_configure (parent):
@@ -785,6 +804,15 @@ def parse_args_configure (parent):
    parser = parent.add_parser (
       'configure',
       help='create the simulator IDE projects and firmware make file'
+   )
+
+   parser.add_argument(
+      '--define',
+      action = 'append',
+      default = [],
+      type = parse_define,
+      metavar = 'KEY=VALUE',
+      help = 'a define to add, can be repeated'
    )
 
 
