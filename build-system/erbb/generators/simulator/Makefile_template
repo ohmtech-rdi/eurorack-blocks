@@ -17,6 +17,23 @@
 
 CONFIGURATION ?= Debug
 
+# macOS Release only: a sub-make per arch builds in $(CONFIGURATION)/<arch cpu>
+# (lipo merges the slices)
+ifdef ARCH_MAC
+ifeq ($(CONFIGURATION),Release)
+ifndef SLICE_CPU
+ARCH_CPUS_UNIVERSAL := arm64 x64
+endif
+endif
+endif
+
+ifdef SLICE_CPU
+ARCH_CPU := $(SLICE_CPU)
+BUILD_DIR := $(CONFIGURATION)/$(SLICE_CPU)
+else
+BUILD_DIR := $(CONFIGURATION)
+endif
+
 
 
 # C standard
@@ -43,6 +60,9 @@ ifdef ARCH_MAC
 	MAC_SDK_FLAGS = -mmacosx-version-min=10.15
 	FLAGS += $(MAC_SDK_FLAGS)
 	LDFLAGS += $(MAC_SDK_FLAGS)
+	# the arch cpu of this build, which differs from the host one in a sub-make
+	FLAGS += -arch $(subst x64,x86_64,$(ARCH_CPU))
+	LDFLAGS += -arch $(subst x64,x86_64,$(ARCH_CPU))
 endif
 
 ifdef ARCH_LIN
@@ -106,8 +126,24 @@ CXXFLAGS += $(FLAGS)
 
 all: $(CONFIGURATION)/$(TARGET)
 
+# the actions run once, before the slices, which build in parallel
+ifndef SLICE_CPU
 %target_actions%
+endif
+
+ifdef ARCH_CPUS_UNIVERSAL
+$(CONFIGURATION)/$(TARGET): $(foreach cpu,$(ARCH_CPUS_UNIVERSAL),$(CONFIGURATION)/$(cpu)/$(TARGET))
+	@echo "LIPO $(TARGET)"
+	@lipo -create -output $@ $^
+
+$(CONFIGURATION)/%/$(TARGET): FORCE | $(CONFIGURATION) $(ACTIONS)
+	@$(MAKE) SLICE_CPU=$* $@
+
+FORCE:
+
+else
 %sources%
+endif
 %resources%
 $(CONFIGURATION):
 	mkdir $@
