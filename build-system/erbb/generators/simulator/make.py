@@ -181,15 +181,15 @@ class Make:
 
       def object_name (path):
          if platform.system () == 'Windows':
-            return '$(CONFIGURATION)' + path [path.find (':') + 1:].replace ('\\', '/') + '.o'
+            return '$(BUILD_DIR)' + path [path.find (':') + 1:].replace ('\\', '/') + '.o'
          else:
-            return '$(CONFIGURATION)' + path + '.o'
+            return '$(BUILD_DIR)' + path + '.o'
 
       def dep_name (path):
          if platform.system () == 'Windows':
-            return '$(CONFIGURATION)' + path [path.find (':') + 1:].replace ('\\', '/') + '.d'
+            return '$(BUILD_DIR)' + path [path.find (':') + 1:].replace ('\\', '/') + '.d'
          else:
-            return '$(CONFIGURATION)' + path + '.d'
+            return '$(BUILD_DIR)' + path + '.d'
 
       use_fatfs = False
       for define in module.defines:
@@ -206,7 +206,7 @@ class Make:
 
       objects = ' '.join (map (lambda x: object_name (x), source_paths))
       objects += ' ' + ' '.join (map (lambda x: object_name (x), source_extra_paths))
-      lines += '$(CONFIGURATION)/$(TARGET): %s\n' % objects
+      lines += '$(BUILD_DIR)/$(TARGET): %s\n' % objects
       lines += '\t@echo "LINK $(TARGET)"\n'
       lines += '\t@$(CXX) -o $@ $^ $(LDFLAGS)\n\n'
 
