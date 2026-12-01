@@ -806,6 +806,7 @@ struct MicroSdBack : rack::OpaqueWidget
    template <typename Control>
    MicroSdBack (Control & control)
    {
+      box.size = {0, 0};
    }
 
    void  rotate (float angle_rad) {}
