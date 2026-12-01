@@ -20,6 +20,8 @@ erb_DISABLE_WARNINGS_VCVRACK
 #include <rack.hpp>
 erb_RESTORE_WARNINGS
 
+#include <algorithm>
+#include <cmath>
 #include <cstddef>
 
 
@@ -241,6 +243,131 @@ struct BournsPec11R <Rogan3S, Switch>: BournsPec11RRogan <Switch> {
       Inherited::fg->setSvg (rack::Svg::load (rack::asset::plugin (plugin_instance, "res/Rogan3SWhite_fg.svg")));
    }
    void  rotate (float /* angle_rad */) { /* degenerated */ }
+};
+
+
+
+struct Sifam05Lk081Black {
+   static constexpr const char * resource_0 = "res/sifam.05lk081.black.svg";
+};
+
+struct Sifam05Lk081White {
+   static constexpr const char * resource_0 = "res/sifam.05lk081.white.svg";
+};
+
+template <int Travel, typename CapTrait>
+struct BournsSlider : rack::app::SliderKnob
+{
+   static constexpr float shaft_length_mm = 5.f;
+   static constexpr float slit_width_mm = 3.f;
+   static constexpr float slit_length_mm = float (Travel) + 4.2f;
+   static constexpr float shadow_opacity = 0.15f;
+   static constexpr float shadow_blur_px = 5.f;
+   static constexpr float shadow_offset_ratio = 0.1f;
+
+   BournsSlider () {
+      _cap_svg = rack::Svg::load (rack::asset::plugin (plugin_instance, CapTrait::resource_0));
+      _cap_size = _cap_svg->getSize ();
+      _travel = rack::mm2px (float (Travel) - shaft_length_mm);
+      _slit_size = rack::mm2px (rack::math::Vec (slit_width_mm, slit_length_mm));
+      _size = rack::math::Vec (
+         std::max (_cap_size.x, _slit_size.x),
+         std::max (_travel + _cap_size.y, _slit_size.y)
+      );
+      box.size = _size;
+   }
+
+   void  rotate (float angle_rad) {
+      _angle = angle_rad;
+      _axis = rack::math::Vec (std::sin (angle_rad), -std::cos (angle_rad));
+
+      float cos_abs = std::abs (std::cos (angle_rad));
+      float sin_abs = std::abs (std::sin (angle_rad));
+      rack::math::Vec center = box.getCenter ();
+      box.size = rack::math::Vec (
+         _size.x * cos_abs + _size.y * sin_abs,
+         _size.x * sin_abs + _size.y * cos_abs
+      );
+      box.pos = center.minus (box.size.div (2.f));
+   }
+
+   void  draw (const DrawArgs & args) override {
+      float position = 0.5f;
+      if (rack::engine::ParamQuantity * pq = getParamQuantity ()) {
+         position = pq->getScaledValue ();
+      }
+      rack::math::Rect cap_rect (
+         rack::math::Vec (-_cap_size.x * 0.5f, _travel * (0.5f - position) - _cap_size.y * 0.5f),
+         _cap_size
+      );
+
+      nvgSave (args.vg);
+      nvgTranslate (args.vg, box.size.x * 0.5f, box.size.y * 0.5f);
+
+      nvgSave (args.vg);
+      nvgRotate (args.vg, _angle);
+      nvgBeginPath (args.vg);
+      nvgRect (args.vg, -_slit_size.x * 0.5f, -_slit_size.y * 0.5f, _slit_size.x, _slit_size.y);
+      nvgFillColor (args.vg, nvgRGB (0, 0, 0));
+      nvgFill (args.vg);
+      nvgRestore (args.vg);
+
+      nvgSave (args.vg);
+      nvgTranslate (args.vg, 0.f, _cap_size.y * shadow_offset_ratio);
+      nvgRotate (args.vg, _angle);
+      rack::math::Rect shadow_core = cap_rect.shrink (
+         rack::math::Vec (shadow_blur_px * 0.5f, shadow_blur_px * 0.5f)
+      );
+      nvgBeginPath (args.vg);
+      nvgRect (args.vg, RECT_ARGS (cap_rect));
+      nvgFillPaint (args.vg, nvgBoxGradient (
+         args.vg, RECT_ARGS (shadow_core), 0.f, shadow_blur_px,
+         nvgRGBAf (0.f, 0.f, 0.f, shadow_opacity), nvgRGBAf (0.f, 0.f, 0.f, 0.f)
+      ));
+      nvgFill (args.vg);
+      nvgRestore (args.vg);
+
+      nvgSave (args.vg);
+      nvgRotate (args.vg, _angle);
+      nvgTranslate (args.vg, cap_rect.pos.x, cap_rect.pos.y);
+      rack::window::svgDraw (args.vg, _cap_svg->handle);
+      nvgRestore (args.vg);
+
+      nvgRestore (args.vg);
+
+      rack::app::SliderKnob::draw (args);
+   }
+
+   void  onDragStart (const DragStartEvent & e) override {
+      rack::app::SliderKnob::onDragStart (e);
+      if (rack::engine::ParamQuantity * pq = getParamQuantity ()) {
+         _drag_position = pq->getScaledValue ();
+      }
+   }
+
+   void  onDragMove (const DragMoveEvent & e) override {
+      if (e.button != GLFW_MOUSE_BUTTON_LEFT) return;
+      rack::engine::ParamQuantity * pq = getParamQuantity ();
+      if (pq == nullptr) return;
+
+      float delta = e.mouseDelta.dot (_axis) / getAbsoluteZoom ();
+      _drag_position += delta / _travel;
+      pq->setScaledValue (rack::math::clamp (_drag_position, 0.f, 1.f));
+   }
+
+   std::shared_ptr <rack::Svg>
+                  _cap_svg;
+   rack::math::Vec
+                  _cap_size;
+   rack::math::Vec
+                  _slit_size;
+   rack::math::Vec
+                  _size;
+   float          _travel = 0.f;
+   float          _angle = 0.f;
+   rack::math::Vec
+                  _axis = rack::math::Vec (0.f, -1.f);   // toward max, screen frame
+   float          _drag_position = 0.f;
 };
 
 
@@ -806,6 +933,7 @@ struct MicroSdBack : rack::OpaqueWidget
    template <typename Control>
    MicroSdBack (Control & control)
    {
+      box.size = {0, 0};
    }
 
    void  rotate (float angle_rad) {}

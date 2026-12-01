@@ -57,6 +57,8 @@
          'files': [
             'vcvrack/resource/sifam.dbn151.white.svg',
             'vcvrack/resource/sifam.drn111.white.svg',
+            'vcvrack/resource/sifam.05lk081.black.svg',
+            'vcvrack/resource/sifam.05lk081.white.svg',
             'vcvrack/resource/thonk.pj398sm.knurled.svg',
             'vcvrack/resource/thonk.pj398sm.hex.svg',
             'vcvrack/resource/Rogan1S_bg.svg',
