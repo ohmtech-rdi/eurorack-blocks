@@ -96,6 +96,13 @@
       'detail/fnc.h',
       'detail/fnc.hpp',
 
+      'dsp/Biquad2x.h',
+      'dsp/Biquad2x.hpp',
+      'dsp/OnePole.h',
+      'dsp/OnePole.hpp',
+      'dsp/TransSZBilin.h',
+      'dsp/TransSZBilin.hpp',
+
       '../../src/Button.cpp',
       '../../src/CycleCounter.cpp',
       '../../src/GateOut.cpp',

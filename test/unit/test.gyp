@@ -51,6 +51,12 @@
             '../../include/erb/detail/MonotonicMemoryPool.hpp',
             '../../include/erb/detail/Sdram.h',
             '../../include/erb/detail/Sdram.hpp',
+            '../../include/erb/dsp/Biquad2x.h',
+            '../../include/erb/dsp/Biquad2x.hpp',
+            '../../include/erb/dsp/OnePole.h',
+            '../../include/erb/dsp/OnePole.hpp',
+            '../../include/erb/dsp/TransSZBilin.h',
+            '../../include/erb/dsp/TransSZBilin.hpp',
 
             '../../src/detail/Animation.cpp',
             '../../src/detail/Debounce.cpp',
