@@ -186,6 +186,10 @@ Name : write
 
 void  Rtt::write (const char * data, std::size_t size)
 {
+   // a message that doesn't fit is dropped entirely
+   // (because \n is the message separator)
+   if (size > free_up_size ()) return;
+
    auto & up = _cb.up [0];
 
    std::uint32_t wr = up.wr_off;
