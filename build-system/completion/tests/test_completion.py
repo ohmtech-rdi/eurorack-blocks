@@ -67,5 +67,25 @@ class TestCompletion (unittest.TestCase):
       reply = complete ('erbb configure --define FOO=1 --define BAR=2')
       self.assertEqual (reply, [])
 
+   def test_013 (self):
+      reply = complete ('erbb monitor cp')
+      self.assertEqual (reply, ['cptc'])
+
+   def test_014 (self):
+      reply = complete ('erbb monitor cptc --c')
+      self.assertEqual (reply, ['--controls'])
+
+   def test_015 (self):
+      reply = complete ('erbb monitor cptc --s')
+      self.assertEqual (reply, ['--speed-khz', '--seconds'])
+
+   def test_016 (self):
+      reply = complete ('erbb monitor cptc --controls length_pot,length_cv --seconds 5 --o')
+      self.assertEqual (reply, ['--out'])
+
+   def test_017 (self):
+      reply = complete ('erbb monitor cptc --out take.wav')
+      self.assertEqual (reply, [])
+
 if __name__ == '__main__':
    unittest.main ()

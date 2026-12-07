@@ -37,7 +37,7 @@ def build_performance ():              return 'performance', ZeroOrMore ([logger
 def build_fuzz ():                     return 'fuzz', ZeroOrMore ([logger])
 def build_hardware ():                 return 'hardware', ZeroOrMore ([only_gerber])
 
-def monitor_action ():                 return ['stream', 'ping', 'load', 'prof']
+def monitor_action ():                 return ['stream', 'ping', 'load', 'prof', 'cptc']
 def monitor_build ():                  return '--build'
 def monitor_rebuild ():                return '--rebuild'
 def monitor_install ():                return '--install'
@@ -45,6 +45,9 @@ def monitor_speed_khz ():              return '--speed-khz', value
 def monitor_duration ():               return '--duration', value
 def monitor_blocks ():                 return '--blocks', value
 def monitor_log ():                    return '--log', value
+def monitor_controls ():               return '--controls', value
+def monitor_seconds ():                return '--seconds', value
+def monitor_out ():                    return '--out', value
 
 def install_firmware ():               return 'firmware', ZeroOrMore ([configuration, programmer])
 def install_performance ():            return 'performance'
@@ -66,7 +69,7 @@ def setup ():
 def init ():                           return 'init', ZeroOrMore ([name, language])
 def configure ():                      return 'configure', ZeroOrMore ([define])
 def build ():                          return 'build', [build_simulator, build_firmware, build_performance, build_fuzz, build_hardware]
-def monitor ():                        return 'monitor', ZeroOrMore ([monitor_action, monitor_build, monitor_rebuild, monitor_install, monitor_speed_khz, monitor_duration, monitor_blocks, monitor_log])
+def monitor ():                        return 'monitor', ZeroOrMore ([monitor_action, monitor_build, monitor_rebuild, monitor_install, monitor_speed_khz, monitor_duration, monitor_blocks, monitor_log, monitor_controls, monitor_seconds, monitor_out])
 def install ():                        return 'install', [install_firmware, install_performance, install_fuzz, install_bootloader, install_simulator]
 def run ():                            return 'run ', [run_performance, run_fuzz]
 
@@ -110,6 +113,7 @@ DESCRIPTION = {
    'ping': 'round-trip check',
    'load': 'audio callback load',
    'prof': 'profiler window dump',
+   'cptc': 'capture controls to a WAV file',
    '--build': 'configure and build the firmware first',
    '--rebuild': 'like --build, but wipe artifacts/daisy first',
    '--install': 'flash the firmware before monitoring',
@@ -117,6 +121,9 @@ DESCRIPTION = {
    '--duration': 'stream duration in seconds, unlimited if not specified',
    '--blocks': 'profiler window length in audio blocks, defaults to 3000',
    '--log': 'tee the streamed lines to this file',
+   '--controls': 'comma-separated control names to capture, none lists them',
+   '--seconds': 'capture length in seconds, defaults to 5',
+   '--out': 'path to written WAV file, defaults to capture.wav',
    'debug': 'for debugging',
    'release': 'for testing or distribution',
    'auto': 'automatic selection',
