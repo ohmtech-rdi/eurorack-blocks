@@ -11,6 +11,7 @@
 
 #include "TestAnimation.h"
 #include "TestDebounce.h"
+#include "TestParameter.h"
 #include "TestSdramPtr.h"
 
 #include <iostream>
@@ -37,6 +38,9 @@ int main ()
 
    std::cout << "   Running TestSdramPtr..." << std::endl;
    { TestSdramPtr test; test.run (); }
+
+   std::cout << "   Running TestParameter..." << std::endl;
+   { TestParameter test; test.run (); }
 
    std::cout << "OK" << std::endl;
 }
