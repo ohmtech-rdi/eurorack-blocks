@@ -151,6 +151,33 @@ std::size_t Rtt::read (void * ptr, std::size_t max_size)
 
 /*
 ==============================================================================
+Name : free_up_size
+   The ring holds at most size - 1 bytes. wr_off == rd_off means empty, so
+   the writer never lets wr_off catch up with rd_off.
+==============================================================================
+*/
+
+std::size_t Rtt::free_up_size () const
+{
+   const auto & up = _cb.up [0];
+
+   const std::uint32_t wr = up.wr_off;
+   const std::uint32_t rd = up.rd_off;   // advanced by the host probe
+
+   if (rd > wr)
+   {
+      return rd - wr - 1;
+   }
+   else
+   {
+      return up.size - wr + rd - 1;
+   }
+}
+
+
+
+/*
+==============================================================================
 Name : write
    Non-blocking: when the ring is full the rest is skipped, never blocking
    the caller.

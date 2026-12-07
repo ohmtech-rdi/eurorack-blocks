@@ -41,6 +41,8 @@ public:
                      __attribute__((format (printf, 2, 3)));
    std::size_t    read (void * ptr, std::size_t max_size);
 
+   std::size_t    free_up_size () const;
+
 
 
 /*\\\ PROTECTED \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\*/
