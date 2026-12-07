@@ -35,7 +35,7 @@
 
          'USE_HEADERMAP': 'NO',
 
-         'CLANG_CXX_LANGUAGE_STANDARD': 'c++1z',
+         'CLANG_CXX_LANGUAGE_STANDARD': 'c++2a',
          'CLANG_CXX_LIBRARY': 'libc++',
 
          'GCC_TREAT_WARNINGS_AS_ERRORS': 'YES',
