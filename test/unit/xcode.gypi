@@ -105,6 +105,7 @@
             '-Wno-weak-vtables',
             '-Wno-float-equal',
             '-Wno-poison-system-directories',
+            '-Wno-switch-default',
          ],
       },
    },
