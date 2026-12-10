@@ -7,7 +7,8 @@
 #     server over the debug probe and speaks the fourcc-box protocol with
 #     the firmware (see include/erb/RttProtocol.h).
 #
-#     Built-in commands: ping, load, prof, stream (raw text tail).
+#     Built-in commands: ping, load, prof, cptc (capture control), stream
+#     (raw text tail).
 #     Applications layer their own commands on top of Session.
 #
 #Tab=3---------------------------------------------------------------------
@@ -266,6 +267,114 @@ def run_prof (session, nbr_blocks):
       print ('probe %-2d  %8.0f cyc/blk  %8.1f cyc/call  x%.1f calls/blk' % (
          index, cycles / blocks,
          cycles / max (count, 1), count / blocks
+      ))
+
+
+# Capture control: the controls the module registered, or a take of some of
+# them, block by block, written as a WAV file (float32, one channel per
+# control, at the block rate). The firmware sends each value as its float's
+# 32 bits: the file holds the values the module's 'process' read, bit for
+# bit.
+
+def query_cptc_controls (session):
+   session.send_box ('cptc')
+   controls = {}
+   while True:
+      line = session.read_line (timeout_s=5.0)
+      if line is None:
+         raise TimeoutError ('cptc: no control list')
+      m = re.match (r'^cptc control (\d+) (\S+)$', line)
+      if m:
+         controls [m.group (2)] = int (m.group (1))
+         continue
+      m = re.match (r'^ok cptc controls=(\d+) rate=(\d+)$', line)
+      if m:
+         return controls, int (m.group (2))
+      if line.startswith ('err cptc'):
+         raise RuntimeError (line)
+
+def write_wav_float32 (path, channels, rate):
+   nbr_channels = len (channels)
+   nbr_frames = len (channels [0])
+   data = bytearray ()
+   for frame in range (nbr_frames):
+      for channel in channels:
+         data += struct.pack ('<f', channel [frame])
+   fmt = struct.pack ('<HHIIHH', 3, nbr_channels, rate, rate * nbr_channels * 4, nbr_channels * 4, 32)
+   fact = struct.pack ('<I', nbr_frames)
+   body = (
+      b'WAVE'
+      + b'fmt ' + struct.pack ('<I', len (fmt)) + fmt
+      + b'fact' + struct.pack ('<I', len (fact)) + fact
+      + b'data' + struct.pack ('<I', len (data)) + bytes (data)
+   )
+   with open (path, 'wb') as f:
+      f.write (b'RIFF' + struct.pack ('<I', len (body)) + body)
+
+def run_cptc (session, names, seconds, out_path):
+   controls, rate = query_cptc_controls (session)
+
+   if not names:
+      print ('controls (%d, %d blocks per second):' % (len (controls), rate))
+      for name in sorted (controls, key=lambda n: controls [n]):
+         print ('   %s' % name)
+      return
+
+   unknown = [n for n in names if n not in controls]
+   if unknown:
+      print ('cptc: no control %s, controls are: %s' % (', '.join (unknown), ', '.join (controls)))
+      return
+
+   nbr_blocks = max (int (round (seconds * rate)), 1)
+   payload = struct.pack ('<I', nbr_blocks) + bytes (controls [n] for n in names)
+   session.send_box ('cptc', payload)
+   line, _ = session.expect (r'^(ok|err) cptc')
+   print (line)
+   if not line.startswith ('ok'):
+      return
+
+   nbr_values = nbr_blocks * len (names)
+   values = [None] * nbr_values
+   unparsed = []
+   while True:
+      line = session.read_line (timeout_s=seconds + 30.0)
+      if line is None:
+         print ('cptc: dump timed out')
+         return
+      m = re.match (r'^cptc (\d+) ([0-9a-f]+)$', line)
+      if m:
+         pos = int (m.group (1))
+         digits = m.group (2)
+         for i in range (len (digits) // 8):
+            bits = int (digits [i * 8:i * 8 + 8], 16)
+            values [pos + i] = struct.unpack ('<f', struct.pack ('<I', bits)) [0]
+         continue
+      if re.match (r'^ok cptc blocks=(\d+) controls=(\d+)$', line):
+         break
+      if 'cptc' in line:
+         unparsed.append (line)
+
+   missing = [i for i, v in enumerate (values) if v is None]
+   if missing:
+      print ('cptc: %d of %d values missing (first at %d), no file written' % (
+         len (missing), nbr_values, missing [0]
+      ))
+      for line in unparsed [:5]:
+         print ('   unparsed: %s' % line [:120])
+      return
+
+   channels = [
+      [values [frame * len (names) + c] for frame in range (nbr_blocks)]
+      for c in range (len (names))
+   ]
+   write_wav_float32 (out_path, channels, rate)
+
+   print ('%s: %d blocks (%.2f s) at %d Hz, %d channels' % (out_path, nbr_blocks, nbr_blocks / rate, rate, len (names)))
+   for name, channel in zip (names, channels):
+      mean = sum (channel) / len (channel)
+      rms = (sum ((x - mean) ** 2 for x in channel) / len (channel)) ** 0.5
+      print ('   %-20s min %.6f max %.6f mean %.6f rms %.2e (%.2f ADC steps)' % (
+         name, min (channel), max (channel), mean, rms, rms * 65535.0
       ))
 
 

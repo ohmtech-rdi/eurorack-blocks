@@ -148,6 +148,7 @@ def usage ():
    print ('      ping         Round-trip check')
    print ('      load         Audio callback load')
    print ('      prof         Profiler window dump')
+   print ('      cptc         Capture controls to a WAV file (--controls, --seconds, --out)')
    print ('   options:')
    print ('      --build      Configure and build the firmware first')
    print ('      --rebuild    Like --build, but wipe artifacts/daisy first')
@@ -511,6 +512,10 @@ def monitor (args):
 
       elif args.action == 'prof':
          erbb.monitor.run_prof (session, args.blocks)
+
+      elif args.action == 'cptc':
+         names = args.controls.split (',') if args.controls else []
+         erbb.monitor.run_cptc (session, names, args.seconds, args.out)
 
       elif args.action == 'stream':
          erbb.monitor.run_stream (session, duration_s=args.duration, log_path=args.log)
@@ -928,8 +933,8 @@ def parse_args_monitor (parent):
       'action',
       nargs = '?',
       default = 'stream',
-      choices = ['stream', 'ping', 'load', 'prof'],
-      help = 'the monitor action (stream, ping, load, prof)'
+      choices = ['stream', 'ping', 'load', 'prof', 'cptc'],
+      help = 'the monitor action (stream, ping, load, prof, cptc)'
    )
 
    parser.add_argument(
@@ -972,6 +977,24 @@ def parse_args_monitor (parent):
    parser.add_argument(
       '--log',
       help = 'tee the streamed lines to this file (stream action)'
+   )
+
+   parser.add_argument(
+      '--controls',
+      help = 'comma-separated control names to capture (cptc action), none lists them'
+   )
+
+   parser.add_argument(
+      '--seconds',
+      type = float,
+      default = 5.0,
+      help = 'capture length in seconds (cptc action), default 5'
+   )
+
+   parser.add_argument(
+      '--out',
+      default = 'capture.wav',
+      help = 'the WAV file the capture is written to (cptc action), default capture.wav'
    )
 
 
