@@ -33,13 +33,15 @@ namespace detail
 template <typename Stage>
 concept ConditioningStageWithRaw = requires (Stage & stage, float x)
 {
-   { stage.process (x, x) } -> std::convertible_to <float>;
+   stage.process (x, x);
+   requires std::is_convertible_v <decltype (stage.process (x, x)), float>;
 };
 
 template <typename Stage>
 concept ConditioningStageWithChanged = requires (const Stage & stage)
 {
-   { stage.changed () } -> std::convertible_to <bool>;
+   stage.changed ();
+   requires std::is_convertible_v <decltype (stage.changed ()), bool>;
 };
 
 template <typename Stage>
